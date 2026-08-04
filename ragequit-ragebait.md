@@ -6,7 +6,7 @@ _organized: true
 
 ### What is it?
 
-It's the overarching project's name which may become a company name in the future. I searched for ideal names with more eloquent, philosophical meaning quite a while - they are either taken or clumy or laden or whatever. It's amazing how many words do not fit.
+It's the overarching project's name which may become a company name in the future. I searched for ideal names with more eloquent, philosophical meaning quite a while - they are either taken or clumsy or laden or whatever. It's amazing how many words do not fit.
 
 ### Why this?
 
