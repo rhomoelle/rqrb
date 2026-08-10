@@ -23,12 +23,12 @@ Decisions that apply to every implementation step of [[Sehnsucht Engine]]. Step-
 - Language: **Zig** (see [[Sehnsucht Engine]])
 - Build: `zig build` with `build.zig` / `build.zig.zon`; no external build system
 - Pin one Zig release and record it here; upgrade deliberately between steps, never mid-step
-  - Currently pinned: _(fill in installed version at start of step #1)_
+  - Currently pinned: *(v0.16.0)*
 - Formatting: `zig fmt`, no debate
 
 ## Libraries
 
-- **C interop via `@cImport` directly against C headers** — no Zig wrapper libraries for now. Wrappers hide what the API actually does; for learning, transparency beats ergonomics. Revisit once the raw API is understood.
+- **C interop via** `@cImport` **directly against C headers** — no Zig wrapper libraries for now. Wrappers hide what the API actually does; for learning, transparency beats ergonomics. Revisit once the raw API is understood.
 - **GLFW** implements the [[Platform & Window]] domain: window, surface creation, input, event loop. Chosen over SDL3 because it does exactly window+surface+input and nothing more (matching the domain's slim scope) and every Vulkan learning resource assumes it. SDL3 is the fallback if platform needs grow (audio, gamepads).
 - **LunarG Vulkan SDK** installed on both machines: provides the loader, validation layers, and MoltenVK on macOS (see [[Graphics & Visualization]] decisions)
 
