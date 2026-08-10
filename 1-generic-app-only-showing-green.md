@@ -53,16 +53,16 @@ Clearing the screen to a color is the smallest program that forces the **entire 
 - Resize is handled by reacting to the out-of-date error at acquire/present time, not by listening to resize callbacks (the more robust habit, per [[Graphics & Visualization]])
 - **Libraries come from system packages, not vendored builds:** GLFW from the OS package manager (pacman on Arch, Homebrew on macOS), Vulkan loader + headers from the already-installed LunarG SDK; `build.zig` links them as system libraries. Vendoring GLFW via `build.zig.zon` for reproducible builds is a later concern — two dev machines don't need it yet.
 - **No** `pkg-config` **on the macOS machine**, so `build.zig` spells out Homebrew's `/opt/homebrew/include` and `/opt/homebrew/lib` explicitly for macOS targets; on Arch the default search paths already cover it. The include/library paths hang off the platform **module**, not the executable — that is what keeps GLFW headers reachable from platform code and invisible to renderer code, enforcing the module boundary at build level rather than by convention.
-- **The platform module owns the surface's whole lifetime — creation \*and\* destruction. – **\`Window.createSurface\` makes it, \`platform.destroySurface\` destroys it; the renderer receives the handle, stores it for swapchain recreation, and never frees it. Ordering is expressed in `main` through plain \`defer\`, which unwinds swapchain → device → surface → instance → window. Splitting creation and destruction across the module boundary would have put half of an object's life on each side; keeping both in \`platform\` means the boundary carries a borrowed handle and nothing else.
--  **GLFW's** \`glfwCreateWindowSurface\` **is declared by hand instead of through** \`@cImport\`. GLFW only exposes that prototype behind \`GLFW\_INCLUDE\_VULKAN\`, which makes \`glfw3.h\` pull \`vulkan.h\` into the platform module's own \`@cImport\` block — and a second import of that header produces a second, incompatible set of Zig types, exactly what \`src/vulkan.zig\` exists to prevent. One five-line \`extern fn\` written against the shared module's types keeps a single Vulkan type universe. A deliberate, narrowly scoped deviation from the "\`@cImport\` against raw headers, no wrappers" rule in [[#0 - Generic Implementation Decisions]]: one function, not a wrapper layer.
+- \*\*The platform module owns the surface's whole lifetime — creation \*and\* destruction. – \*\*\`Window.createSurface\` makes it, \`platform.destroySurface\` destroys it; the renderer receives the handle, stores it for swapchain recreation, and never frees it. Ordering is expressed in `main` through plain \`defer\`, which unwinds swapchain → device → surface → instance → window. Splitting creation and destruction across the module boundary would have put half of an object's life on each side; keeping both in \`platform\` means the boundary carries a borrowed handle and nothing else.
+- **GLFW's** \`glfwCreateWindowSurface\` **is declared by hand instead of through** \`@cImport\`. GLFW only exposes that prototype behind \`GLFW\_INCLUDE\_VULKAN\`, which makes \`glfw3.h\` pull \`vulkan.h\` into the platform module's own \`@cImport\` block — and a second import of that header produces a second, incompatible set of Zig types, exactly what \`src/vulkan.zig\` exists to prevent. One five-line \`extern fn\` written against the shared module's types keeps a single Vulkan type universe. A deliberate, narrowly scoped deviation from the "\`@cImport\` against raw headers, no wrappers" rule in [[#0 - Generic Implementation Decisions]]: one function, not a wrapper layer.
 - \`VK\_KHR\_portability\_subset\` **is spelled as a string literal**, because its name macro lives in \`vulkan\_beta.h\`, which \`vulkan.h\` only includes under \`VK\_ENABLE\_BETA\_EXTENSIONS\` — unreachable from our \`@cImport\`. Nothing about portability on macOS is actually beta; the guard is an artefact of how the header ships.
-  
+
 
 ## Build order (milestones)
 
 1. **(DONE)** GLFW window opens and closes cleanly — no Vulkan yet
 2. **(DONE)** Vulkan instance created, validation layers active and silent
-3. Surface + device + swapchain created (window still shows nothing)
+3. **(Done)** Surface + device + swapchain created (window still shows nothing)
 4. First green frame on screen
 5. Stable loop: green survives resizing and minimizing; clean exit with no validation errors
 
@@ -80,3 +80,4 @@ Clearing the screen to a color is the smallest program that forces the **entire 
 - the output of Claude Code can be hard to read and to understand what's going on - especially if it does pro commandline magic. I also still have to get used to the interface
 - Local MoltenVK was old, turns out local Vulkan is, too. Claude and I decided on upgrading to ^1.4 for both in the next step.
 - The design decision in milestone 2 are hard to me to understand for now but connecting platform and renderer via *main* sounds about right for me. I want the subsystems to be de-coupled.
+- Sometimes code gets mangled when presented by Claude in it's chat window. Writing the files explicitly to its scratchpad helps as a workaround.
